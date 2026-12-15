@@ -5,47 +5,24 @@
         @keydown.window.meta.k.prevent="$refs.heroSearch.focus()"
         class="min-h-screen bg-[#FAFAFA] text-gray-900">
 
-        {{-- SUB-NAV LINKS & LIVE COMMUNITY METRICS --}}
+        {{-- SINGLE COMPACT STATS & ACTIVE RESIDENTS BAR --}}
         <div class="bg-white border-b border-gray-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {{-- Quick Navigation Links --}}
-                <div class="flex flex-wrap items-center gap-6 py-3 text-sm font-medium text-gray-700 border-b border-gray-100">
-                    <a href="{{ route('dashboard') }}"
-                    class="hover:text-indigo-600 transition {{ !request()->hasAny(['status', 'category']) ? 'text-gray-900 font-semibold' : '' }}">
-                        All Reports ▾
-                    </a>
-                    <a href="{{ route('dashboard', ['status' => 'open']) }}"
-                    class="hover:text-indigo-600 transition {{ request('status') === 'open' ? 'text-indigo-600 font-semibold' : '' }}">
-                        Open Issues ▾
-                    </a>
-                    <a href="{{ route('dashboard', ['status' => 'in_progress']) }}"
-                    class="hover:text-indigo-600 transition {{ request('status') === 'in_progress' ? 'text-indigo-600 font-semibold' : '' }}">
-                        In Progress ▾
-                    </a>
-                    <a href="{{ route('dashboard', ['status' => 'resolved']) }}"
-                    class="hover:text-indigo-600 transition {{ request('status') === 'resolved' ? 'text-indigo-600 font-semibold' : '' }}">
-                        What's Fixed ▾
-                    </a>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 py-3 text-xs text-gray-500">
+                <div class="flex items-center gap-5">
+                    <span><strong class="text-gray-900 font-bold">{{ number_format($stats['total']) }}</strong> Reports</span>
+                    <span><strong class="text-gray-900 font-bold">{{ number_format($stats['comments']) }}</strong> Replies</span>
+                    <span><strong class="text-gray-900 font-bold">{{ number_format($stats['members']) }}</strong> Residents</span>
                 </div>
 
-                {{-- Community Stats + Active Residents Strip --}}
-                <div class="flex flex-wrap items-center justify-between gap-4 py-3 text-xs text-gray-500">
-                    <div class="flex items-center gap-5">
-                        <span><strong class="text-gray-900 font-bold">{{ number_format($stats['total']) }}</strong> Reports</span>
-                        <span><strong class="text-gray-900 font-bold">{{ number_format($stats['comments']) }}</strong> Replies</span>
-                        <span><strong class="text-gray-900 font-bold">{{ number_format($stats['members']) }}</strong> Residents</span>
-                    </div>
-
-                    <div class="flex items-center gap-2.5">
-                        <span class="text-gray-400">Active Residents</span>
-                        <div class="flex items-center gap-1.5">
-                            @foreach ($recentMembers as $member)
-                                <span title="{{ $member->name }}"
-                                    class="w-7 h-7 rounded-full bg-gray-800 text-white text-[11px] font-bold inline-flex items-center justify-center uppercase shadow-xs">
-                                    {{ substr($member->name, 0, 1) }}
-                                </span>
-                            @endforeach
-                        </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="text-gray-400">Active Residents</span>
+                    <div class="flex items-center gap-1.5">
+                        @foreach ($recentMembers as $member)
+                            <span title="{{ $member->name }}"
+                                class="w-7 h-7 rounded-full bg-gray-800 text-white text-[11px] font-bold inline-flex items-center justify-center uppercase shadow-xs">
+                                {{ substr($member->name, 0, 1) }}
+                            </span>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -180,8 +157,8 @@
                         @endphp
 
                         <a href="{{ $targetUrl }}"
-                        style="box-shadow: 4px 4px 0px {{ $isActiveCat ? '#3B49DF' : '#111827' }}; background-color: {{ $isActiveCat ? '#E0E7FF' : '#FFFFFF' }}; border-color: {{ $isActiveCat ? '#3B49DF' : '#111827' }};"
-                        class="block border-2 rounded-lg p-6 text-center transition transform hover:-translate-y-0.5">
+                        style="box-shadow: 4px 4px 0px #111827;"
+                        class="block bg-white border-2 border-gray-900 rounded-lg p-6 text-center transition transform hover:-translate-y-0.5 {{ $isActiveCat ? 'ring-2 ring-indigo-500 bg-indigo-50/30' : '' }}">
                             <div style="background-color: {{ $card['bg'] }};"
                                 class="w-12 h-12 rounded-xl border-2 border-gray-900 flex items-center justify-center text-2xl mx-auto mb-3.5">
                                 {{ $card['icon'] }}
@@ -203,7 +180,7 @@
                             {{ request('category') ? 'Filtered Dorm Reports' : 'Most active dorm reports' }}
                         </h2>
 
-                        {{-- Compact Status Filter Pills --}}
+                        {{-- Single Status Filter Bar --}}
                         <div class="flex items-center gap-1.5 text-xs">
                             @foreach (['' => 'All', 'open' => 'Open', 'in_progress' => 'In Progress', 'resolved' => 'Resolved'] as $stKey => $stLabel)
                                 <a href="{{ route('dashboard', array_filter(['status' => $stKey, 'category' => request('category'), 'search' => request('search')])) }}"
@@ -225,12 +202,6 @@
                             'wifi_problem' => '📶',
                             'overflowing_trash' => '🗑️',
                         ];
-                        $urgencyColors = [
-                            'critical' => 'bg-red-100 text-red-700',
-                            'high'     => 'bg-orange-100 text-orange-700',
-                            'medium'   => 'bg-amber-100 text-amber-800',
-                            'low'      => 'bg-emerald-100 text-emerald-700',
-                        ];
                     @endphp
 
                     <div class="bg-white border border-gray-200 rounded-xl divide-y divide-gray-200 shadow-xs">
@@ -239,13 +210,41 @@
                                 $isReportOwner = $report->user_id === auth()->id();
                             @endphp
 
-                            <div x-data="{ editingReport: false, showComments: {{ $report->comments->count() > 0 ? 'true' : 'false' }} }"
+                            <div x-data="{
+                                    editingReport: false,
+                                    showComments: {{ $report->comments->count() > 0 ? 'true' : 'false' }},
+                                    upvoted: {{ $report->isUpvotedBy(auth()->user()) ? 'true' : 'false' }},
+                                    upvotesCount: {{ $report->upvotes_count }},
+                                    urgency: '{{ $report->urgency }}',
+                                    loadingVote: false,
+                                    async toggleVote() {
+                                        if (this.loadingVote) return;
+                                        this.loadingVote = true;
+                                        try {
+                                            const res = await fetch('{{ route('reports.upvote', $report) }}', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                                    'Accept': 'application/json',
+                                                    'Content-Type': 'application/json'
+                                                }
+                                            });
+                                            if (res.ok) {
+                                                const data = await res.json();
+                                                this.upvoted = data.upvoted;
+                                                this.upvotesCount = data.count;
+                                                this.urgency = data.urgency;
+                                            }
+                                        } finally {
+                                            this.loadingVote = false;
+                                        }
+                                    }
+                                }"
                                 class="p-5 hover:bg-gray-50/60 transition {{ $report->status === 'resolved' ? 'opacity-75' : '' }}">
 
                                 {{-- Top Row: Avatar + Title + Status Indicator + Reply/Upvote Counters --}}
                                 <div class="flex items-start justify-between gap-4">
                                     <div class="flex items-start gap-3.5 min-w-0">
-                                        {{-- Author Avatar Circle --}}
                                         <div class="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center shrink-0 uppercase mt-0.5">
                                             {{ substr($report->user->name, 0, 1) }}
                                         </div>
@@ -257,22 +256,28 @@
                                                     {{ $report->title }}
                                                 </h3>
 
-                                                {{-- Status Badge Icon (Green check for resolved, Blue/Amber dot for active) --}}
                                                 @if ($report->status === 'resolved')
-                                                    <span title="Resolved" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
                                                         ✓ Resolved
                                                     </span>
                                                 @elseif ($report->status === 'in_progress')
-                                                    <span title="In Progress" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
                                                         ● In Progress
                                                     </span>
                                                 @else
-                                                    <span title="Open" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">
                                                         ? Open
                                                     </span>
                                                 @endif
 
-                                                <span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase {{ $urgencyColors[$report->urgency] }}">
+                                                <span x-text="urgency"
+                                                    :class="{
+                                                        'bg-red-100 text-red-700': urgency === 'critical',
+                                                        'bg-orange-100 text-orange-700': urgency === 'high',
+                                                        'bg-amber-100 text-amber-800': urgency === 'medium',
+                                                        'bg-emerald-100 text-emerald-700': urgency === 'low'
+                                                    }"
+                                                    class="px-2 py-0.5 rounded text-[11px] font-bold uppercase">
                                                     {{ $report->urgency }}
                                                 </span>
                                             </div>
@@ -288,24 +293,23 @@
                                         </div>
                                     </div>
 
-                                    {{-- Right Side Counters: Comments + Me Too Upvote --}}
+                                    {{-- Right Side Counters: Comments + AJAX Me Too Upvote (No Page Reload) --}}
                                     <div class="flex items-center gap-2 shrink-0">
                                         <button type="button"
                                                 @click="showComments = !showComments"
                                                 title="Toggle resident updates"
-                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-gray-500 hover:bg-gray-100 transition">
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-gray-500 hover:bg-gray-100 transition cursor-pointer">
                                             💬 <span>{{ $report->comments->count() }}</span>
                                         </button>
 
-                                        <form action="{{ route('reports.upvote', $report) }}" method="POST">
-                                            @csrf
-                                            <button type="submit"
-                                                    style="{{ $report->isUpvotedBy(auth()->user()) ? 'background-color:#3B49DF;color:#ffffff;' : '' }}"
-                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold border transition cursor-pointer
-                                                    {{ $report->isUpvotedBy(auth()->user()) ? 'border-indigo-600 text-white' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100' }}">
-                                                👍 <span>{{ $report->upvotes_count }}</span>
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                                @click="toggleVote()"
+                                                :disabled="loadingVote"
+                                                :style="upvoted ? 'background-color:#3B49DF;color:#ffffff;' : ''"
+                                                :class="upvoted ? 'border-indigo-600 text-white' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100'"
+                                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold border transition cursor-pointer">
+                                            👍 <span x-text="upvotesCount">{{ $report->upvotes_count }}</span>
+                                        </button>
                                     </div>
                                 </div>
 
@@ -314,20 +318,28 @@
                                     <p class="text-sm text-gray-700 leading-relaxed">{{ $report->description }}</p>
 
                                     @if ($report->image_path)
-                                        <img src="{{ asset('storage/' . $report->image_path) }}" alt="Report photo"
-                                            class="rounded-lg max-h-60 object-cover border border-gray-200">
+                                        <div>
+                                            <img src="{{ route('media.show', ['path' => $report->image_path]) }}"
+                                                alt="Report photo"
+                                                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+                                                class="rounded-lg max-h-60 object-cover border border-gray-200">
+                                            <div style="display: none;" class="items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-500 text-xs">
+                                                <span>📷 Photo stored locally on the uploader's device</span>
+                                            </div>
+                                        </div>
                                     @endif
 
-                                    @if ($report->urgency === 'medium' && $report->status !== 'resolved')
+                                    <template x-if="urgency === 'medium' && '{{ $report->status }}' !== 'resolved'">
                                         <p class="text-xs text-gray-500 bg-gray-100/80 px-3 py-1.5 rounded-md inline-block">
-                                            🔥 <strong>{{ min($report->upvotes_count, 5) }}/5</strong> resident confirmations to auto-escalate to <strong>HIGH</strong> urgency
+                                            🔥 <strong x-text="Math.min(upvotesCount, 5)"></strong>/5 resident confirmations to auto-escalate to <strong>HIGH</strong> urgency
                                         </p>
-                                    @endif
+                                    </template>
                                 </div>
 
                                 {{-- Owner-Only Inline Edit Form --}}
                                 @if ($isReportOwner)
-                                    <form x-show="editingReport" x-cloak
+                                    <form x-show="editingReport"
+                                        style="display: none;"
                                         action="{{ route('reports.update', $report) }}" method="POST"
                                         class="mt-3 ml-12 bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
                                         @csrf
@@ -423,7 +435,9 @@
                                 </div>
 
                                 {{-- Resident Replies / Comments Thread --}}
-                                <div x-show="showComments" class="mt-3 pl-12 pt-3 border-t border-gray-100 space-y-2.5">
+                                <div x-show="showComments"
+                                    @if ($report->comments->count() === 0) style="display: none;" @endif
+                                    class="mt-3 pl-12 pt-3 border-t border-gray-100 space-y-2.5">
                                     @foreach ($report->comments as $comment)
                                         @php
                                             $isCommentOwner = $comment->user_id === auth()->id();
@@ -461,7 +475,8 @@
                                             <p x-show="!editingComment" class="text-gray-700 mt-1 text-sm">{{ $comment->body }}</p>
 
                                             @if ($isCommentOwner)
-                                                <form x-show="editingComment" x-cloak
+                                                <form x-show="editingComment"
+                                                    style="display: none;"
                                                     action="{{ route('comments.update', $comment) }}" method="POST"
                                                     class="mt-2 flex gap-2">
                                                     @csrf
@@ -544,7 +559,7 @@
                     <div class="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
                         <h4 class="font-bold text-sm text-gray-900">How DormCommunity Works</h4>
                         <ul class="space-y-2 text-xs text-gray-600 leading-relaxed">
-                            <li>• Click <strong>👍 Me Too</strong> on active issues to confirm you are also affected.</li>
+                            <li>• Click <strong>👍</strong> on active issues to confirm you are also affected.</li>
                             <li>• <strong>5 confirmations</strong> automatically escalate a Medium issue to <strong>High</strong> urgency.</li>
                             <li>• Only the <strong>original poster</strong> can mark an issue as In Progress or Resolved.</li>
                         </ul>
@@ -553,9 +568,9 @@
             </section>
         </div>
 
-        {{-- NEW POST MODAL DIALOG --}}
+        {{-- NEW POST MODAL DIALOG (HIDDEN INLINE UNTIL OPENED TO PREVENT FLASH) --}}
         <div x-show="newPostOpen"
-            x-cloak
+            style="{{ $errors->any() ? '' : 'display: none;' }}"
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div @click.away="newPostOpen = false"
                 class="bg-white w-full max-w-lg rounded-xl shadow-2xl border border-gray-200 overflow-hidden">

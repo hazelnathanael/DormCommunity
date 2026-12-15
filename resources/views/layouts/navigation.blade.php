@@ -1,10 +1,8 @@
 <nav class="bg-white border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {{-- Brand Logo --}}
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-1.5 text-xl tracking-tight">
-            <span class="inline-block w-3 h-1 rounded-sm self-end mb-1.5" style="background-color: #FF4F00;"></span>
-            <span class="font-extrabold text-gray-900">dorm</span>
-            <span class="font-normal text-gray-700">community</span>
+        {{-- Unified Brand Logo --}}
+        <a href="{{ route('dashboard') }}" class="flex items-center">
+            <x-application-logo />
         </a>
 
         {{-- Right Actions: New Post CTA + Resident Dropdown --}}

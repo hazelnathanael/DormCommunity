@@ -19,6 +19,10 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/comments/{comment}', [ReportController::class, 'updateComment'])->name('comments.update');
     Route::delete('/comments/{comment}', [ReportController::class, 'destroyComment'])->name('comments.destroy');
 
+    Route::get('/media/{path}', [ReportController::class, 'media'])
+        ->where('path', '.*')
+        ->name('media.show');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

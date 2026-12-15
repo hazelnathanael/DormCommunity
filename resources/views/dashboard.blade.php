@@ -180,8 +180,8 @@
                         @endphp
 
                         <a href="{{ $targetUrl }}"
-                        style="box-shadow: 4px 4px 0px #111827;"
-                        class="block bg-white border-2 border-gray-900 rounded-lg p-6 text-center transition transform hover:-translate-y-0.5 {{ $isActiveCat ? 'ring-2 ring-indigo-500 bg-indigo-50/30' : '' }}">
+                        style="box-shadow: 4px 4px 0px {{ $isActiveCat ? '#3B49DF' : '#111827' }}; background-color: {{ $isActiveCat ? '#E0E7FF' : '#FFFFFF' }}; border-color: {{ $isActiveCat ? '#3B49DF' : '#111827' }};"
+                        class="block border-2 rounded-lg p-6 text-center transition transform hover:-translate-y-0.5">
                             <div style="background-color: {{ $card['bg'] }};"
                                 class="w-12 h-12 rounded-xl border-2 border-gray-900 flex items-center justify-center text-2xl mx-auto mb-3.5">
                                 {{ $card['icon'] }}

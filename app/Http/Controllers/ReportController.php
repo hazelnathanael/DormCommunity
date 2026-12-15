@@ -36,7 +36,7 @@ class ReportController extends Controller
         if ($request->filled('search')) {
             $search =$request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "\%{$search}%")
+                $q->where('title', 'like', "%{$search}%")
                 ->orWhere('location', 'like', "%{$search}%")
                 ->orWhere('description', 'like', "%{$search}%");
             });
@@ -145,6 +145,14 @@ class ReportController extends Controller
 
             if ($report->upvotes()->count() >= 5 && $report->urgency === 'medium') {$report->update(['urgency' => 'high']);
             }
+        }
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'upvoted' => ! $existing,
+                'count'   => $report->upvotes()->count(),
+                'urgency' => $report->urgency,
+            ]);
         }
 
         return back();

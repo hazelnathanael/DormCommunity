@@ -94,8 +94,7 @@ class ReportController extends Controller
 
     public function update(Request $request, Report$report)
     {
-        abort_if($report->user_id !== auth()->id(), 403, 'Only the post author can edit this report.');
-
+        abort_if($report->user_id !== auth()->id() && !auth()->user()->isAdmin(), 403, 'Only the post author or an admin can edit this report.');
         $validated =$request->validate([
             'title'       => 'required|string|max:120',
             'category'    => 'required|in:water_dispenser,broken_lamp,dirty_toilet,broken_ac,damaged_chair,wifi_problem,overflowing_trash',
@@ -111,7 +110,7 @@ class ReportController extends Controller
 
     public function updateStatus(Request $request, Report$report)
     {
-        abort_if($report->user_id !== auth()->id(), 403, 'Only the post author can update the status.');
+        abort_if($report->user_id !== auth()->id() && !auth()->user()->isAdmin(), 403, 'Only the post author or an admin can update the status.');
 
         $validated =$request->validate([
             'status' => 'required|in:open,in_progress,resolved',
@@ -124,7 +123,7 @@ class ReportController extends Controller
 
     public function destroy(Report $report)
     {
-        abort_if($report->user_id !== auth()->id(), 403, 'Only the post author can delete this report.');
+        abort_if($report->user_id !== auth()->id() && !auth()->user()->isAdmin(), 403, 'Only the post author or an admin can delete this report.');
 
         if ($report->image_path) {
             Storage::disk('public')->delete($report->image_path);
@@ -172,7 +171,7 @@ class ReportController extends Controller
 
     public function updateComment(Request $request, ReportComment$comment)
     {
-        abort_if($comment->user_id !== auth()->id(), 403, 'Only the comment author can edit this comment.');
+        abort_if($comment->user_id !== auth()->id() && !auth()->user()->isAdmin(), 403, 'Only the comment author or an admin can edit this comment.');
 
         $validated =$request->validate(['body' => 'required|string|max:500']);
 
@@ -183,7 +182,7 @@ class ReportController extends Controller
 
     public function destroyComment(ReportComment $comment)
     {
-        abort_if($comment->user_id !== auth()->id(), 403, 'Only the comment author can delete this comment.');
+        abort_if($comment->user_id !== auth()->id() && !auth()->user()->isAdmin(), 403, 'Only the comment author or an admin can delete this comment.');
 
         $comment->delete();
 

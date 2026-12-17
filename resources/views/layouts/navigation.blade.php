@@ -21,6 +21,12 @@
                             {{ substr(auth()->user()->name, 0, 1) }}
                         </span>
                         <span>{{ auth()->user()->name }}</span>
+                        @if (auth()->user()->isAdmin())
+                            <span style="background-color: #FEF3C7; color: #92400E;"
+                            class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide">
+                            Admin
+                            </span>
+                        @endif
                         <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>

@@ -207,7 +207,9 @@
                     <div class="bg-white border border-gray-200 rounded-xl divide-y divide-gray-200 shadow-xs">
                         @forelse ($reports as $report)
                             @php
+                                $isAdmin = auth()->user()->isAdmin();
                                 $isReportOwner = $report->user_id === auth()->id();
+                                $canManageReport = $isReportOwner || $isAdmin;
                             @endphp
 
                             <div x-data="{
@@ -337,7 +339,7 @@
                                 </div>
 
                                 {{-- Owner-Only Inline Edit Form --}}
-                                @if ($isReportOwner)
+                                @if ($canManageReport)
                                     <form x-show="editingReport"
                                         style="display: none;"
                                         action="{{ route('reports.update', $report) }}" method="POST"
@@ -402,10 +404,11 @@
 
                                 {{-- Owner-Only Status & Post Actions --}}
                                 <div class="mt-3 pl-12 flex flex-wrap items-center justify-between gap-2 text-xs">
-                                    @if ($isReportOwner)
+                                    @if ($canManageReport)
                                         <form action="{{ route('reports.status', $report) }}" method="POST" class="flex items-center gap-2">
                                             @csrf
                                             @method('PATCH')
+                                            @if ($isAdmin && !$isReportOwner)<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase" style="background-color:#FEF3C7;color:#92400E;">Admin</span>@endif
                                             <span class="text-gray-500 font-medium">Set status:</span>
                                             <select name="status" onchange="this.form.submit()"
                                                     class="rounded-md border-gray-300 text-xs py-1">
@@ -441,6 +444,7 @@
                                     @foreach ($report->comments as $comment)
                                         @php
                                             $isCommentOwner = $comment->user_id === auth()->id();
+                                            $canManageComment = $isCommentOwner || $isAdmin;
                                         @endphp
 
                                         <div x-data="{ editingComment: false }"
@@ -454,7 +458,7 @@
                                                     <span class="text-gray-400 ml-1">{{ $comment->created_at->diffForHumans() }}</span>
                                                 </div>
 
-                                                @if ($isCommentOwner)
+                                                @if ($canManageComment)
                                                     <div class="flex items-center gap-2">
                                                         <button type="button" @click="editingComment = !editingComment"
                                                                 class="font-semibold text-indigo-600 hover:underline">
@@ -474,7 +478,7 @@
 
                                             <p x-show="!editingComment" class="text-gray-700 mt-1 text-sm">{{ $comment->body }}</p>
 
-                                            @if ($isCommentOwner)
+                                            @if ($canManageComment)
                                                 <form x-show="editingComment"
                                                     style="display: none;"
                                                     action="{{ route('comments.update', $comment) }}" method="POST"
@@ -561,8 +565,7 @@
                         <ul class="space-y-2 text-xs text-gray-600 leading-relaxed">
                             <li>• Click <strong>👍</strong> on active issues to confirm you are also affected.</li>
                             <li>• <strong>5 confirmations</strong> automatically escalate a Medium issue to <strong>High</strong> urgency.</li>
-                            <li>• Only the <strong>original poster</strong> can mark an issue as In Progress or Resolved.</li>
-                        </ul>
+                            <li>• Only the <strong>original poster</strong> or an <strong>admin</strong> can mark an issue as In Progress or Resolved.</li>                        </ul>
                     </div>
                 </div>
             </section>

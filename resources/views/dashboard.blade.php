@@ -321,8 +321,7 @@
 
                                     @if ($report->image_path)
                                         <div>
-                                            <img src="{{ route('media.show', ['path' => $report->image_path]) }}"
-                                                alt="Report photo"
+                                            <img src="{{ str_starts_with($report->image_path, 'http') ? $report->image_path : route('media.show', ['path' => $report->image_path]) }}"                                                alt="Report photo"
                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
                                                 class="rounded-lg max-h-60 object-cover border border-gray-200">
                                             <div style="display: none;" class="items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-500 text-xs">
